@@ -1,0 +1,30 @@
+{
+  "name": "Lagoon (light)",
+  "base": "light",
+  "overrides": {
+    "claude": "#008787",
+    "claudeShimmer": "#00afaf",
+    "suggestion": "#005faf",
+    "permission": "#5f5faf",
+    "permissionShimmer": "#8787d7",
+    "remember": "#5f5faf",
+    "success": "#008700",
+    "error": "#d70000",
+    "warning": "#af5f00",
+    "warningShimmer": "#d78700",
+    "merged": "#8700af",
+    "promptBorder": "#5fafaf",
+    "promptBorderShimmer": "#87d7d7",
+    "planMode": "#005f87",
+    "autoAccept": "#8700af",
+    "bashBorder": "#d7005f",
+    "userMessageBackground": "#d7ffff",
+    "userMessageBackgroundHover": "#afffff",
+    "bashMessageBackgroundColor": "#ffd7ff",
+    "selectionBg": "#afd7ff",
+    "rate_limit_fill": "#008787",
+    "rate_limit_empty": "#d0d0d0",
+    "briefLabelYou": "#005faf",
+    "briefLabelClaude": "#008787"
+  }
+}

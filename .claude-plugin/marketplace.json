@@ -1,0 +1,12 @@
+{
+  "name": "glance",
+  "description": "The glance mod for Claude Code.",
+  "owner": { "name": "micu" },
+  "plugins": [
+    {
+      "name": "glance",
+      "source": "./",
+      "description": "Usage limits above the prompt, early warnings, done notifications and two color themes."
+    }
+  ]
+}
