@@ -1,6 +1,6 @@
 {
   "name": "glance",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shows your usage limits above the prompt, warns before you hit them, and tells you when a long task is done.",
   "author": { "name": "micu", "url": "https://github.com/micu-miracoli" },
   "repository": "https://github.com/micu-miracoli/glance",

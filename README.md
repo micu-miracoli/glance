@@ -13,7 +13,8 @@ run a command to check them.
   each resets. The bars turn orange at 75% and red at 90%. In a narrow window the
   row gets shorter.
 - **Early warnings.** One short message when a limit passes 75%, and one at 90%.
-- **Done notifications.** A notification when a task that took over 2 minutes ends.
+- **Done notifications.** A notification when a task that took over 2 minutes ends,
+  with a sound on a Mac.
 - **A clearer spinner.** It says what is happening, such as Thinking or Writing.
 - **Two color themes.** Lagoon (light) and Lagoon (dark), in teal and blue. Their
   colors also show exactly in terminals with 256 colors.
@@ -41,6 +42,7 @@ marketplace with `micu-miracoli/glance`, then Add plugin.
 ## Use
 
 - `/glance` hides or shows the usage row. Your choice is remembered.
+- `/glance sound` turns the done sound off or on.
 - `/theme` lists the two Lagoon themes. A theme cannot change the background of the
   terminal window, so pick the one that suits it.
 
@@ -50,8 +52,10 @@ marketplace with `micu-miracoli/glance`, then Add plugin.
   exist only on a subscription, so with an API key the row stays empty.
 - Notifications use the channel set in Claude Code. If your terminal has none, as
   with Apple's Terminal, the mod asks macOS to show one through `osascript`. If you
-  see nothing, allow notifications for Script Editor in System Settings.
-- The mod sends no data anywhere. It stores one value: whether the row is hidden.
+  hear the sound but see nothing, macOS has not given Script Editor permission yet.
+  Open Script Editor, run `display notification "Hello"`, and click Allow.
+- The mod sends no data anywhere. It stores two values: whether the row is
+  hidden and whether the sound is off.
 
 This is an independent project, not made or endorsed by Anthropic.
 

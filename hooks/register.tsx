@@ -6,10 +6,13 @@ import { ALARM_AT, WARN_AT, color, duration, label, untilReset } from './format'
 
 const LONG_TURN_MS = 2 * 60_000
 const HIDDEN = 'isHidden'
+const MUTED = 'isMuted'
+const SOUND = '/System/Library/Sounds/Glass.aiff'
 
 const limits = atom({ plugin: 'glance', key: 'limits' } as const, [], { shape: 'limits-1' })
 const now = atom({ plugin: 'glance', key: 'now' } as const, 0)
 const isHidden = atom({ plugin: 'glance', key: 'isHidden' } as const, false)
+const isMuted = atom({ plugin: 'glance', key: 'isMuted' } as const, false)
 const warned = atom({ plugin: 'glance', key: 'warned' } as const, [])
 
 /** What the spinner says for each thing a turn does. */
@@ -54,14 +57,23 @@ async function notify($: EngineInterface, text: string): Promise<void> {
   await $.process.run(['/usr/bin/osascript', '-e', script], { timeoutMs: 5000 })
 }
 
+/** Needs no permission, unlike a notification. Only macOS has it. */
+async function chime($: EngineInterface): Promise<void> {
+  if (await read($, isMuted)) return
+  await $.process.run(['/usr/bin/afplay', SOUND], { timeoutMs: 5000 })
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'glance',
-      description: 'Show or hide your usage limits above the prompt',
+      description: 'Show or hide your usage limits, or turn the done sound on or off',
+      argumentHint: '[sound]',
     })
     const stored = (await $.store.get(HIDDEN)) === true
     await update($, isHidden, () => stored)
+    const muted = (await $.store.get(MUTED)) === true
+    await update($, isMuted, () => muted)
     await remember($, (await $.session.usage()).rateLimits)
     // Keeps "resets in" true while nothing else happens.
     $.clock.every(60_000, () => void tick($))
@@ -69,7 +81,14 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'glance' }, async $ => {
+  on('command.run', { command: 'glance' }, async ($, e) => {
+    if (e.args.trim() === 'sound') {
+      const mute = !(await read($, isMuted))
+      await update($, isMuted, () => mute)
+      await $.store.set(MUTED, mute)
+
+      return { text: mute ? 'Done sound off.' : 'Done sound on.', isTextDisplayOnly: true }
+    }
     const hide = !(await read($, isHidden))
     await update($, isHidden, () => hide)
     await $.store.set(HIDDEN, hide)
@@ -89,7 +108,8 @@ export const register: Register = on => {
     const isMain = e.agentId === undefined
     if (isMain && !e.isAborted && e.durationMs >= LONG_TURN_MS) {
       const result = e.reason === 'error' ? 'Stopped with an error' : 'Done'
-      // Not awaited, so a slow notification never holds up the turn.
+      // Not awaited, so neither holds up the turn, and one can fail alone.
+      void chime($).catch(() => undefined)
       void notify($, `${result} after ${duration(e.durationMs)}`).catch(() => undefined)
     }
 

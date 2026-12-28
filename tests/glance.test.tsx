@@ -128,8 +128,28 @@ test('only a long turn of the main conversation notifies', async ($, on) => {
   await $.turn.complete(turn)
   await clock.settle()
   expect(seen.notes).toEqual(['Done after 3m 12s'])
-  expect(seen.runs.length).toBe(1)
-  expect(seen.runs[0]?.[2]).toContain('Done after 3m 12s')
+  const programs = () => seen.runs.map(argv => argv[0]).sort()
+  expect(programs()).toEqual(['/usr/bin/afplay', '/usr/bin/osascript'])
+  expect(seen.runs.flat().join(' ')).toContain('Done after 3m 12s')
+})
+
+test('/glance sound turns the sound off and on, and leaves the row alone', async ($, on) => {
+  const { seen, clock } = engine(on)
+  await $.session.start(START)
+  const turn = { answer: '', durationMs: 192_000, isAborted: false, turnId: 't', reason: 'answer' } as const
+  const sounds = () => seen.runs.filter(argv => argv[0] === '/usr/bin/afplay').length
+  await $.command.run({ ...GLANCE, args: 'sound' })
+  await $.turn.complete(turn)
+  await clock.settle()
+  expect(sounds()).toBe(0)
+  expect(seen.notes.length).toBe(1)
+  const ui = await $.ui.mount(band(120))
+  expect(await ui.find({ type: 'Text', text: /42%/ })).toBeDefined()
+  await ui.unmount()
+  await $.command.run({ ...GLANCE, args: 'sound' })
+  await $.turn.complete(turn)
+  await clock.settle()
+  expect(sounds()).toBe(1)
 })
 
 test('the spinner says what the turn is doing', async ($, on) => {
